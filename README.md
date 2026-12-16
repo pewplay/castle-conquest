@@ -2,7 +2,9 @@
 
 ▶ **[Play Castle Conquest on PewPlay](https://www.pewplay.com/castle-conquest/)** — free, in your browser, no download.
 
-Grow armies in your castles and march them across hand-drawn realms to capture every rival fortress in this free strategy game.
+Grow armies in your castles and march them across green realms to capture every rival fortress in this free real-time strategy game.
+
+The map fills the screen, with your castles and troops counted big at the top and the send/upgrade orders floating over the meadow. The red button top-right is fullscreen.
 
 ## How to play
 
@@ -18,6 +20,7 @@ Capture every rival castle to win the realm; lose all of yours and the battle is
 | F | Double game speed |
 | P / Esc | Pause |
 | M | Mute |
+| Red button, top-right | Fullscreen on or off |
 
 ## Run it locally
 

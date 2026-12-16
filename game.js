@@ -59,9 +59,11 @@
   var canvas = $('board'), ctx = canvas.getContext('2d');
   var els = {
     play: $('play'), start: $('start'), overlay: $('overlay'),
-    realm: $('stat-realm'), castles: $('stat-castles'), troops: $('stat-troops'), time: $('stat-time'),
+    castles: $('stat-castles'), troops: $('stat-troops'), time: $('stat-time'),
+    hudMode: $('hud-mode'), hudName: $('hud-mode-name'), hudSub: $('hud-mode-sub'),
+    scoreboard: $('scoreboard'), actionbar: $('actionbar'),
     hint: $('hint'), live: $('live'), record: $('record'),
-    btnPlay: $('btn-play'), btnPause: $('btn-pause'), btnSound: $('btn-sound'), btnSpeed: $('btn-speed'),
+    btnPlay: $('btn-play'), btnPause: $('btn-pause'), btnSound: $('btn-sound'), btnSpeed: $('btn-speed'), btnFs: $('btn-fullscreen'),
     btnUpgrade: $('btn-upgrade'),
     ovTitle: $('ov-title'), ovText: $('ov-text'),
     ovPrimary: $('ov-primary'), ovSecondary: $('ov-secondary'), ovTertiary: $('ov-tertiary')
@@ -179,9 +181,11 @@
       if (!near) trees.push({ x: x, y: y, s: 0.7 + rnd() * 0.7 });
     }
     for (i = 0; i < 7; i++) hills.push({ x: rnd() * W, y: rnd() * H, r: 90 + rnd() * 170 });
+    var fields = [];
+    for (i = 0; i < 9; i++) fields.push({ x: rnd() * W, y: rnd() * H, w: 110 + rnd() * 190, h: 60 + rnd() * 110, a: rnd() * 0.9 - 0.45, tone: i % 3 });
     var river = [], rx = W * (0.34 + rnd() * 0.3);
     for (i = 0; i <= 6; i++) river.push({ x: rx + Math.sin(i * 1.7 + seed) * 70, y: -30 + i * (H + 60) / 6 });
-    return { trees: trees, hills: hills, river: river };
+    return { trees: trees, hills: hills, river: river, fields: fields };
   }
 
   function newBattle(mode, levelIndex, seed) {
@@ -210,6 +214,8 @@
     els.start.classList.add('hidden');
     els.play.classList.remove('hidden');
     els.overlay.classList.add('hidden');
+    [els.hudMode, els.scoreboard, els.hint, els.actionbar, els.btnPause, els.btnSpeed]
+      .forEach(function (el) { el.classList.remove('hidden'); });
     resize();
     syncSendSeg(); syncSpeed(); updateHud(true); updateUpgradeBtn();
     setHint('Select one of your blue castles, then pick a target');
@@ -467,6 +473,8 @@
     els.overlay.classList.add('hidden');
     els.play.classList.add('hidden');
     els.start.classList.remove('hidden');
+    [els.hudMode, els.scoreboard, els.hint, els.actionbar, els.btnPause, els.btnSpeed]
+      .forEach(function (el) { el.classList.add('hidden'); });
     syncRecord();
   }
   function syncRecord() {
@@ -487,7 +495,8 @@
     if (force) hudCache = {};
     var mine = game.castles.filter(function (c) { return c.owner === 0; });
     var troops = Math.floor(mine.reduce(function (s, c) { return s + c.troops; }, 0));
-    setText(els.realm, 'r', game.realmLabel);
+    setText(els.hudName, 'mode', (game.mode === 'campaign' ? 'Campaign' : 'Endless realms') + ' · ' + DIFFS[settings.diff].label);
+    setText(els.hudSub, 'r', game.realmLabel);
     setText(els.castles, 'c', mine.length + ' / ' + game.castles.length);
     setText(els.troops, 't', String(troops));
     setText(els.time, 'time', fmtTime(game.time));
@@ -537,13 +546,17 @@
   function palette() {
     var dark = document.documentElement.getAttribute('data-theme') !== 'light';
     return dark ? {
-      land1: '#1d4d3a', land2: '#173f30', hill: 'rgba(255,255,255,0.05)',
-      river: 'rgba(63,182,201,0.55)', tree: '#123527', road: 'rgba(255,233,184,0.20)',
-      stone: '#e8e2f4', stoneDark: '#b9b0d4', door: '#241a52', pill: 'rgba(16,12,44,0.78)'
+      land1: '#256b4e', land2: '#173f30', hill: 'rgba(255,255,255,0.06)',
+      fields: ['rgba(242,182,50,0.07)', 'rgba(255,255,255,0.04)', 'rgba(0,0,0,0.07)'],
+      river: 'rgba(63,182,201,0.6)', riverBank: 'rgba(255,233,184,0.18)', tree: '#123527', treeTop: '#1d5c40',
+      road: 'rgba(255,233,184,0.22)', stone: '#fffaf0', stoneDark: '#d8cbb2', door: '#5b3a24',
+      pill: 'rgba(20,46,36,0.85)'
     } : {
-      land1: '#8fd0a4', land2: '#6fbc8a', hill: 'rgba(255,255,255,0.12)',
-      river: 'rgba(47,140,200,0.55)', tree: '#2e7d5b', road: 'rgba(90,64,20,0.22)',
-      stone: '#f4f1fa', stoneDark: '#c9c1de', door: '#3a2d6b', pill: 'rgba(16,12,44,0.78)'
+      land1: '#93d3a7', land2: '#67b984', hill: 'rgba(255,255,255,0.08)',
+      fields: ['rgba(242,182,50,0.13)', 'rgba(255,255,255,0.09)', 'rgba(46,125,91,0.11)'],
+      river: 'rgba(63,182,201,0.75)', riverBank: 'rgba(255,240,200,0.5)', tree: '#2e7d5b', treeTop: '#3f9e70',
+      road: 'rgba(90,64,20,0.25)', stone: '#fffaf0', stoneDark: '#ddd0b8', door: '#5b3a24',
+      pill: 'rgba(20,46,36,0.85)'
     };
   }
 
@@ -558,9 +571,14 @@
     view.portrait = view.h > view.w * 1.05;
     view.dw = view.portrait ? H : W;
     view.dh = view.portrait ? W : H;
-    view.scale = Math.min(view.w / view.dw, view.h / view.dh);
-    view.ox = (view.w - view.dw * view.scale) / 2;
-    view.oy = (view.h - view.dh * view.scale) / 2;
+    var landscapePhone = !view.portrait && view.h <= 520;
+    var topPad = view.portrait ? 140 : (landscapePhone ? 76 : 100);
+    var botPad = view.portrait ? 182 : (landscapePhone ? 14 : 96);
+    var sidePad = view.portrait ? 14 : 26;
+    var rightPad = landscapePhone ? 196 : sidePad; // orders column on the right
+    view.scale = Math.min((view.w - sidePad - rightPad) / view.dw, (view.h - topPad - botPad) / view.dh);
+    view.ox = sidePad + (view.w - sidePad - rightPad - view.dw * view.scale) / 2;
+    view.oy = topPad + (view.h - topPad - botPad - view.dh * view.scale) / 2;
   }
   function P(x, y) { // world -> display (realm turns upright in portrait)
     return view.portrait ? { x: y, y: W - x } : { x: x, y: y };
@@ -645,6 +663,10 @@
     ctx.fillStyle = pal.stone;
     for (var i = 0; i < 4; i++) ctx.fillRect(-22 + i * 12, -34, 8, 10);
     ctx.fillRect(-22, -26, 44, 5);
+    // stone courses
+    ctx.strokeStyle = 'rgba(120,100,70,0.28)'; ctx.lineWidth = 1.2;
+    [-2, 8, 18].forEach(function (by) { ctx.beginPath(); ctx.moveTo(-22, by); ctx.lineTo(22, by); ctx.stroke(); });
+    ctx.beginPath(); ctx.moveTo(-11, -14); ctx.lineTo(-11, -2); ctx.moveTo(11, -2); ctx.lineTo(11, 8); ctx.stroke();
     // owner band + door + windows
     ctx.fillStyle = info.color; ctx.fillRect(-22, -14, 44, 7);
     ctx.fillStyle = pal.door;
@@ -668,8 +690,8 @@
     var label = String(Math.floor(c.troops));
     ctx.font = '800 17px ' + getComputedStyle(document.body).fontFamily;
     var tw = ctx.measureText(label).width + 20;
-    ctx.fillStyle = pal.pill; roundRect(c.x - tw / 2, c.y + 34, tw, 24, 12); ctx.fill();
-    ctx.strokeStyle = info.color; ctx.lineWidth = 2; roundRect(c.x - tw / 2, c.y + 34, tw, 24, 12); ctx.stroke();
+    ctx.fillStyle = pal.pill; roundRect(c.x - tw / 2, c.y + 34, tw, 24, 7); ctx.fill();
+    ctx.strokeStyle = info.color; ctx.lineWidth = 2; roundRect(c.x - tw / 2, c.y + 34, tw, 24, 7); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, c.x, c.y + 47);
     for (var p = 0; p < c.level; p++) {
@@ -682,18 +704,28 @@
     if (!game) return;
     var pal = palette();
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    ctx.fillStyle = pal.land2; ctx.fillRect(0, 0, view.w, view.h);
-    ctx.translate(view.ox, view.oy); ctx.scale(view.scale, view.scale);
-
-    var grad = ctx.createLinearGradient(0, 0, view.dw, view.dh);
+    var grad = ctx.createLinearGradient(0, 0, view.w, view.h);
     grad.addColorStop(0, pal.land1); grad.addColorStop(1, pal.land2);
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, view.dw, view.dh);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, view.w, view.h);
+    ctx.translate(view.ox, view.oy); ctx.scale(view.scale, view.scale);
     game.decor.hills.forEach(function (h) {
       var hp = P(h.x, h.y);
       ctx.fillStyle = pal.hill;
       ctx.beginPath(); ctx.ellipse(hp.x, hp.y, h.r, h.r * 0.55, 0.4, 0, Math.PI * 2); ctx.fill();
     });
-    // river
+    // meadow fields
+    game.decor.fields.forEach(function (f) {
+      var fp = P(f.x, f.y);
+      ctx.save(); ctx.translate(fp.x, fp.y); ctx.rotate(view.portrait ? f.a + Math.PI / 2 : f.a);
+      ctx.fillStyle = pal.fields[f.tone];
+      roundRect(-f.w / 2, -f.h / 2, f.w, f.h, 18); ctx.fill();
+      ctx.restore();
+    });
+    // river, sandy bank first
+    ctx.strokeStyle = pal.riverBank; ctx.lineWidth = 34; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    game.decor.river.forEach(function (p, i) { var rp = P(p.x, p.y); if (i === 0) ctx.moveTo(rp.x, rp.y); else ctx.lineTo(rp.x, rp.y); });
+    ctx.stroke();
     ctx.strokeStyle = pal.river; ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
     game.decor.river.forEach(function (p, i) { var rp = P(p.x, p.y); if (i === 0) ctx.moveTo(rp.x, rp.y); else ctx.lineTo(rp.x, rp.y); });
@@ -710,10 +742,17 @@
     // trees
     game.decor.trees.forEach(function (tr) {
       var tp = P(tr.x, tr.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.beginPath(); ctx.ellipse(tp.x, tp.y + 7 * tr.s, 9 * tr.s, 3 * tr.s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6b4423'; ctx.fillRect(tp.x - 1.6 * tr.s, tp.y + 2 * tr.s, 3.2 * tr.s, 6 * tr.s);
       ctx.fillStyle = pal.tree;
       ctx.beginPath();
-      ctx.moveTo(tp.x, tp.y - 15 * tr.s); ctx.lineTo(tp.x + 9 * tr.s, tp.y + 6 * tr.s);
-      ctx.lineTo(tp.x - 9 * tr.s, tp.y + 6 * tr.s); ctx.closePath(); ctx.fill();
+      ctx.moveTo(tp.x, tp.y - 16 * tr.s); ctx.lineTo(tp.x + 10 * tr.s, tp.y + 5 * tr.s);
+      ctx.lineTo(tp.x - 10 * tr.s, tp.y + 5 * tr.s); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.treeTop;
+      ctx.beginPath();
+      ctx.moveTo(tp.x, tp.y - 16 * tr.s); ctx.lineTo(tp.x + 6.5 * tr.s, tp.y - 2 * tr.s);
+      ctx.lineTo(tp.x - 6.5 * tr.s, tp.y - 2 * tr.s); ctx.closePath(); ctx.fill();
     });
 
     // marching order preview from the selected castle
@@ -726,7 +765,7 @@
       ctx.font = '800 16px ' + getComputedStyle(document.body).fontFamily;
       var label = amount + ' troops';
       var tw = ctx.measureText(label).width + 18;
-      ctx.fillStyle = pal.pill; roundRect((ap.x + bp.x) / 2 - tw / 2, (ap.y + bp.y) / 2 - 14, tw, 26, 13); ctx.fill();
+      ctx.fillStyle = pal.pill; roundRect((ap.x + bp.x) / 2 - tw / 2, (ap.y + bp.y) / 2 - 14, tw, 26, 8); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(label, (ap.x + bp.x) / 2, (ap.y + bp.y) / 2);
     }
@@ -749,7 +788,7 @@
       }
       if (s.count >= 8) {
         ctx.font = '800 13px ' + getComputedStyle(document.body).fontFamily;
-        ctx.fillStyle = pal.pill; roundRect(sp.x - 15, sp.y - 30, 30, 19, 9); ctx.fill();
+        ctx.fillStyle = pal.pill; roundRect(sp.x - 15, sp.y - 30, 30, 19, 6); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(s.count), sp.x, sp.y - 20);
       }
@@ -858,6 +897,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
     if (!game || els.play.classList.contains('hidden')) return;
     var key = e.key;
     if (key === 'Escape' || key.toLowerCase() === 'p') {
@@ -943,6 +983,32 @@
   window.addEventListener('resize', resize);
   window.addEventListener('pewplay-theme', function () { if (game) draw(performance.now() / 1000); });
   if ('ontouchstart' in window) document.body.classList.add('touch');
+
+  /* ---------- fullscreen: red button inside the game, menu included ----------
+     iPhone Safari has no element fullscreen: the button stays hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { els.btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) els.btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', function () { syncFs(); resize(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFs(); resize(); });
+  els.btnFs.addEventListener('click', function () {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { els.btnFs.classList.add('hidden'); });
+    } catch (err) { els.btnFs.classList.add('hidden'); }
+    els.btnFs.blur();
+  });
 
   /* ---------- public snapshot (tests / screenshots) ---------- */
   window.CastleConquest = {
