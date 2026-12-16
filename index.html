@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171136">
+  <meta name="theme-color" content="#2e7d5b">
   <title>Castle Conquest</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -12,26 +12,30 @@
 <body>
   <main id="app">
     <section id="play" class="hidden" aria-label="Castle Conquest game">
-      <header id="head">
-        <div class="stat"><span class="stat-label" id="stat-realm-label">Realm</span><span id="stat-realm" class="stat-value">1</span></div>
-        <div class="stat"><span class="stat-label">Your castles</span><span id="stat-castles" class="stat-value">1</span></div>
-        <div class="stat"><span class="stat-label">Your troops</span><span id="stat-troops" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Time</span><span id="stat-time" class="stat-value">0:00</span></div>
-        <div class="topbar">
-          <button id="btn-speed" class="pp-iconbtn wide" type="button" aria-label="Game speed 1 times. Activate for double speed" aria-pressed="false">1×</button>
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
       <div id="stage">
         <canvas id="board" role="img" aria-label="A map of castles. Your castles fly a blue triangle banner. Select one of your castles, then choose another castle to send troops there."></canvas>
-        <p id="hint">Select one of your blue castles, then pick a target</p>
       </div>
-      <div id="actionbar">
+
+      <div id="hud-mode" class="hidden">
+        <div class="mode-name" id="hud-mode-name">Campaign</div>
+        <div class="mode-sub" id="hud-mode-sub">Realm 1</div>
+      </div>
+
+      <div id="scoreboard" class="hidden" aria-live="off">
+        <div class="sb-side left">
+          <div class="sb-name">Your castles</div>
+          <div class="sb-score" id="stat-castles">1 / 7</div>
+        </div>
+        <div class="sb-mid"><span class="sb-time" id="stat-time">0:00</span><span class="sb-label">CAPTURE EVERY RIVAL</span></div>
+        <div class="sb-side right">
+          <div class="sb-name">Your troops</div>
+          <div class="sb-score" id="stat-troops">0</div>
+        </div>
+      </div>
+
+      <p id="hint" class="hidden">Select one of your blue castles, then pick a target</p>
+
+      <div id="actionbar" class="hidden">
         <div class="pp-seg send-seg" role="group" aria-label="How many troops to send">
           <button type="button" data-send="half" aria-pressed="true">Send half</button>
           <button type="button" data-send="all" aria-pressed="false">Send all</button>
@@ -41,18 +45,31 @@
       <p id="live" class="sr-only" aria-live="polite"></p>
     </section>
 
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-speed" class="pp-iconbtn wide hidden" type="button" aria-label="Game speed 1 times. Activate for double speed" aria-pressed="false">1×</button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a52"/><path d="M8 44 L16 30 L24 44 Z" fill="#2e7d5b"/><path d="M28 44 L38 26 L48 44 Z" fill="#256b4e"/><rect x="19" y="24" width="14" height="18" rx="2" fill="#e8e2f4"/><path d="M19 24v-4h4v3h3v-3h3v3h3v-3h2v4z" fill="#e8e2f4"/><path d="M26 20V9" stroke="#e8e2f4" stroke-width="2"/><path d="M26 9l9 3.4L26 16z" fill="#2f7fe0"/><path d="M23 42v-6a3 3 0 0 1 6 0v6z" fill="#241a52"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#dff0e4"/><path d="M8 44 L16 30 L24 44 Z" fill="#2e7d5b"/><path d="M28 44 L38 26 L48 44 Z" fill="#256b4e"/><rect x="19" y="24" width="14" height="18" rx="2" fill="#fffaf0"/><path d="M19 24v-4h4v3h3v-3h3v3h3v-3h2v4z" fill="#fffaf0"/><path d="M26 20V9" stroke="#e8e2f4" stroke-width="2"/><path d="M26 9l9 3.4L26 16z" fill="#2f7fe0"/><path d="M23 42v-6a3 3 0 0 1 6 0v6z" fill="#5b3a24"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Castle Conquest</h1>
-            <p class="pp-start-lead">Grow armies in your castles, march them across the realm and take every rival fortress.</p>
+            <p class="pp-start-lead">Grow armies in your castles, march them across the realm and take every rival fortress. Tap one of your blue castles, then a target — or drag between them. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d4d3a"/><path d="M0 62 Q40 44 78 58 T160 52 V90 H0Z" fill="#2e7d5b"/><path d="M62 90 Q74 62 66 40 Q60 22 76 0" stroke="#3fb6c9" stroke-width="7" fill="none" opacity=".8"/><path d="M28 58 L82 34 M82 34 L128 54 M28 58 L128 54" stroke="#ffe9b8" stroke-width="2" stroke-dasharray="4 4" opacity=".75"/><g><rect x="19" y="42" width="18" height="18" rx="2" fill="#e8e2f4"/><path d="M19 42v-5h4v3h4v-3h4v3h4v-3h3v5z" fill="#e8e2f4"/><path d="M28 37V24" stroke="#fff" stroke-width="2"/><path d="M28 24l11 4-11 4z" fill="#2f7fe0"/><rect x="23" y="52" width="10" height="8" rx="4" fill="#241a52"/></g><g><rect x="73" y="18" width="18" height="18" rx="2" fill="#ddd6ea"/><path d="M73 18v-5h4v3h4v-3h4v3h4v-3h3v5z" fill="#ddd6ea"/><path d="M82 13V2" stroke="#fff" stroke-width="2"/><rect x="82" y="2" width="10" height="7" fill="#9a93ad"/><rect x="77" y="28" width="10" height="8" rx="4" fill="#241a52"/></g><g><rect x="119" y="38" width="18" height="18" rx="2" fill="#e8e2f4"/><path d="M119 38v-5h4v3h4v-3h4v3h4v-3h3v5z" fill="#e8e2f4"/><path d="M128 33V20" stroke="#fff" stroke-width="2"/><path d="M128 20l6 4-6 4-6-4z" fill="#ff6b5e"/><rect x="123" y="48" width="10" height="8" rx="4" fill="#241a52"/></g><g fill="#2f7fe0"><circle cx="48" cy="49" r="3"/><circle cx="56" cy="46" r="3"/><circle cx="64" cy="42" r="3"/></g><g fill="#17402f"><path d="M8 76l5-11 5 11z"/><path d="M140 78l5-11 5 11z"/><path d="M102 76l5-11 5 11z"/></g></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 10 160 54" aria-hidden="true"><rect width="160" height="90" fill="#1d4d3a"/><path d="M0 62 Q40 44 78 58 T160 52 V90 H0Z" fill="#2e7d5b"/><path d="M62 90 Q74 62 66 40 Q60 22 76 0" stroke="#3fb6c9" stroke-width="7" fill="none" opacity=".8"/><path d="M28 58 L82 34 M82 34 L128 54 M28 58 L128 54" stroke="#ffe9b8" stroke-width="2" stroke-dasharray="4 4" opacity=".75"/><g><rect x="19" y="42" width="18" height="18" rx="2" fill="#fffaf0"/><path d="M19 42v-5h4v3h4v-3h4v3h4v-3h3v5z" fill="#fffaf0"/><path d="M28 37V24" stroke="#fff" stroke-width="2"/><path d="M28 24l11 4-11 4z" fill="#2f7fe0"/><rect x="23" y="52" width="10" height="8" rx="4" fill="#5b3a24"/></g><g><rect x="73" y="18" width="18" height="18" rx="2" fill="#f3ead8"/><path d="M73 18v-5h4v3h4v-3h4v3h4v-3h3v5z" fill="#f3ead8"/><path d="M82 13V2" stroke="#fff" stroke-width="2"/><rect x="82" y="2" width="10" height="7" fill="#8a8f7a"/><rect x="77" y="28" width="10" height="8" rx="4" fill="#5b3a24"/></g><g><rect x="119" y="38" width="18" height="18" rx="2" fill="#fffaf0"/><path d="M119 38v-5h4v3h4v-3h4v3h4v-3h3v5z" fill="#fffaf0"/><path d="M128 33V20" stroke="#fff" stroke-width="2"/><path d="M128 20l6 4-6 4-6-4z" fill="#ff6b5e"/><rect x="123" y="48" width="10" height="8" rx="4" fill="#5b3a24"/></g><g fill="#2f7fe0"><circle cx="48" cy="49" r="3"/><circle cx="56" cy="46" r="3"/><circle cx="64" cy="42" r="3"/></g><g fill="#17402f"><path d="M8 76l5-11 5 11z"/><path d="M140 78l5-11 5 11z"/><path d="M102 76l5-11 5 11z"/></g></svg>
             <h2 class="pp-mode-title">One order at a time</h2>
             <p class="pp-mode-text">Every castle trains troops. Tap one of yours, then a target, to send half its garrison marching. Spend troops to upgrade a castle and it trains faster — but a castle you empty is a castle you can lose.</p>
             <div class="pp-seg" role="group" aria-label="Mode">
@@ -74,7 +91,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a52"/><rect x="19" y="24" width="14" height="18" rx="2" fill="#e8e2f4"/><path d="M19 24v-4h4v3h3v-3h3v3h3v-3h2v4z" fill="#e8e2f4"/><path d="M26 20V9" stroke="#e8e2f4" stroke-width="2"/><path d="M26 9l9 3.4L26 16z" fill="#2f7fe0"/><path d="M23 42v-6a3 3 0 0 1 6 0v6z" fill="#241a52"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#dff0e4"/><rect x="19" y="24" width="14" height="18" rx="2" fill="#fffaf0"/><path d="M19 24v-4h4v3h3v-3h3v3h3v-3h2v4z" fill="#fffaf0"/><path d="M26 20V9" stroke="#e8e2f4" stroke-width="2"/><path d="M26 9l9 3.4L26 16z" fill="#2f7fe0"/><path d="M23 42v-6a3 3 0 0 1 6 0v6z" fill="#5b3a24"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h1 id="ov-name" class="pp-title">Castle Conquest</h1>
         </div>
