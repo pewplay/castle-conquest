@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
-  "about": "Castle Conquest is a light real-time strategy game about timing and nerve. Every castle you own trains new troops each second, and you decide where they march: grab a weak grey neutral fort, reinforce a threatened wall, or throw a whole garrison at a rival stronghold.\n\nSending half a castle keeps you safe; sending everyone wins battles and loses castles. Spending troops to upgrade a castle makes it train faster and hold more, while rival banners expand, upgrade and fight each other across the same map. Conquer six hand-built realms, then keep going in endless random ones.\n\nThe map fills the screen: your realm and difficulty sit top-left, your castles and troops are counted big at the top, and the Send half / Send all and Upgrade orders float over the meadow at the bottom (on the right on a landscape phone). The red button top-right switches to fullscreen.",
+  "about": "Castle Conquest is a light real-time strategy game about timing and nerve. Every castle you own trains new troops each second, and you decide where they march: grab a weak grey neutral fort, reinforce a threatened wall, or throw a whole garrison at a rival stronghold.\n\nSending half a castle keeps you safe; sending everyone wins battles and loses castles. Spending troops to upgrade a castle makes it train faster and hold more, while rival banners expand, upgrade and fight each other across the same map. Conquer six hand-built realms, then keep going in endless random ones.\n\nThe map fills the screen: your realm and difficulty sit top-left, your castles and troops are counted big at the top, and the Send half / Send all and Upgrade orders float over the meadow at the bottom (on the right on a landscape phone).",
   "added": "2026-10-01",
   "author": "PewPlay",
   "category": "Strategy",
@@ -43,15 +43,24 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Grow armies in your castles and march them across green realms to capture every rival fortress in this free real-time strategy game.",
+  "seoTitle": "Castle Conquest: Free Real-Time Strategy Game",
+  "description": "Castle Conquest is a free online real-time strategy game: grow armies, march them across green realms and capture every rival fortress.",
   "draft": false,
   "faq": [
+    {
+      "question": "How do you win at Castle Conquest?",
+      "answer": "Take over every enemy castle in the realm. Grow early with neutral forts, upgrade when you can afford it, and keep enough troops at home so rivals cannot take your castles."
+    },
+    {
+      "question": "How many levels are there in Castle Conquest?",
+      "answer": "The campaign has six hand-built realms. After you conquer them, the game keeps generating endless random realms with up to three rival kingdoms."
+    },
     {
       "answer": "Yes, it is completely free and runs in your browser with no download or sign-up.",
       "question": "Is Castle Conquest free to play?"
     },
     {
-      "answer": "Yes. Tap to select and attack, or drag between castles; the realm turns upright in portrait so castles stay big enough to tap, and the send and upgrade orders float over the map. The red button top-right is fullscreen.",
+      "answer": "Yes. Tap to select and attack, or drag between castles; the realm turns upright in portrait so castles stay big enough to tap, and the send and upgrade orders float over the map.",
       "question": "Can I play Castle Conquest on a phone or tablet?"
     },
     {
@@ -63,7 +72,7 @@
       "question": "Is my progress saved?"
     }
   ],
-  "howToPlay": "Capture every rival castle to win the realm; lose all of yours and the battle is over. Select one of your blue castles, then pick another castle to send troops marching there — half the garrison, or everyone if you switch to Send all. Arriving troops reinforce a friendly castle or fight its garrison and capture it. When a castle shows a gold chevron it can be upgraded: upgrading spends troops but trains faster and holds more. Grey castles are neutral and never train troops, so they are the cheapest way to grow early. On touch, tap or drag directly between castles — there are no extra buttons to learn.",
+  "howToPlay": "Castle Conquest is a light real-time strategy game where you win a realm by capturing every rival castle. Each castle you own trains new troops every second. Select one of your blue castles, then pick a target to send troops marching there: half the garrison, or everyone if you switch to Send all. On touch screens you can tap or drag between castles. Arriving troops reinforce a friendly castle, or fight the garrison and capture it.\n\nA gold chevron means a castle can be upgraded. Upgrading spends troops but makes it train faster and hold more. Grey neutral castles never train troops, so they are a cheap way to grow early. You lose the battle if all your castles fall. Conquer six hand-built realms, then continue through endless random ones.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
